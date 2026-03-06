@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unidad III — Modelo OSI, TCP/IP & IEEE</title>
+
+<!-- ===== PWA: hace que funcione como app instalable ===== -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00e5ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Redes III">
+<link rel="apple-touch-icon" href="icon-192.png">
+<!-- ===================================================== -->
+
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080c14;
+  --surface: #0f1520;
+  --card: #141d2e;
+  --card2: #1a2540;
+  --border: #1e2d45;
+  --border2: #2a3d5a;
+  --cyan: #00e5ff;
+  --purple: #8b5cf6;
+  --green: #00e676;
+  --orange: #ff9100;
+  --pink: #ff4081;
+  --yellow: #ffd740;
+  --text: #e8edf5;
+  --muted: #5a7090;
+  --muted2: #8aa0bc;
+  --danger: #ff5252;
+  --success: #00e676;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* ===== NAV ===== */
+nav{
+  position:sticky;top:0;z-index:200;
+  background:rgba(8,12,20,0.97);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:2px;
+  padding:0 20px;overflow-x:auto;
+}
+.nav-logo{
+  font-family:'Space Mono',monospace;
+  font-size:12px;font-weight:700;color:var(--cyan);
+  white-space:nowrap;padding:15px 18px 15px 0;
+  border-right:1px solid var(--border);margin-right:6px;
+  letter-spacing:1px;
+}
+.nav-btn{
+  background:none;border:none;cursor:pointer;
+  color:var(--muted);font-family:'Outfit',sans-serif;
+  font-size:12px;font-weight:600;
+  padding:15px 13px;white-space:nowrap;
+  transition:color 0.2s;text-transform:uppercase;letter-spacing:1px;
+  position:relative;
+}
+.nav-btn::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:var(--cyan);transform:scaleX(0);transition:transform 0.2s;
+}
+.nav-btn.active{color:var(--cyan);}
+.nav-btn.active::after{transform:scaleX(1);}
+.nav-btn:hover{color:var(--text);}
+
+/* ===== SECTIONS ===== */
+.section{display:none;padding:36px 24px 60px;max-width:980px;margin:0 auto;}
+.section.active{display:block;animation:fadeUp 0.35s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+/* ===== HERO ===== */
+.hero{
+  padding:64px 24px 48px;
+  text-align:center;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);
+  width:600px;height:300px;
+  background:radial-gradient(ellipse, rgba(0,229,255,0.07) 0%, transparent 70%);
+  pointer-events:none;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.25);
+  color:var(--cyan);font-size:11px;font-weight:700;
+  padding:5px 14px;border-radius:20px;letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:24px;
+}
+.badge::before{content:'●';font-size:8px;animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.hero h1{
+  font-size:clamp(30px,6vw,58px);font-weight:900;line-height:1.05;
+  margin-bottom:18px;
+  background:linear-gradient(135deg,#fff 0%,var(--cyan) 60%,var(--purple) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero p{color:var(--muted2);font-size:16px;max-width:520px;margin:0 auto 40px;line-height:1.6;}
+.hero-stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:18px 22px;
+  cursor:pointer;transition:all 0.25s;text-align:left;min-width:130px;
+}
+.stat-card:hover{border-color:var(--cyan);transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,229,255,0.1);}
+.stat-num{font-family:'Space Mono';font-size:30px;font-weight:700;color:var(--cyan);}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:1px;}
+
+/* ===== HEADINGS ===== */
+.sec-tag{font-size:11px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:3px;margin-bottom:8px;}
+.sec-heading{font-size:clamp(22px,4vw,34px);font-weight:900;margin-bottom:28px;line-height:1.1;}
+.sec-heading span{color:var(--cyan);}
+
+/* ===== TAGS ===== */
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;border-radius:5px;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;}
+.t-cyan{background:rgba(0,229,255,0.12);color:var(--cyan);}
+.t-purple{background:rgba(139,92,246,0.15);color:#a78bfa;}
+.t-green{background:rgba(0,230,118,0.12);color:var(--green);}
+.t-orange{background:rgba(255,145,0,0.12);color:var(--orange);}
+.t-pink{background:rgba(255,64,129,0.12);color:var(--pink);}
+.t-yellow{background:rgba(255,215,64,0.12);color:var(--yellow);}
+
+/* ===== OSI STACK ===== */
+.osi-wrapper{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
+@media(max-width:680px){.osi-wrapper{grid-template-columns:1fr;}}
+.osi-stack{display:flex;flex-direction:column;gap:5px;}
+.osi-layer{
+  display:flex;align-items:stretch;border-radius:10px;overflow:hidden;
+  cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;
+}
+.osi-layer:hover{transform:translateX(6px);box-shadow:-4px 0 20px rgba(0,229,255,0.2);}
+.osi-layer.selected{transform:translateX(8px);}
+.osi-num{
+  width:42px;min-width:42px;display:flex;align-items:center;justify-content:center;
+  font-family:'Space Mono';font-size:17px;font-weight:700;color:#000;
+}
+.osi-body{flex:1;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;background:var(--card);}
+.osi-name{font-size:14px;font-weight:700;}
+.osi-key{font-size:11px;color:var(--muted);margin-top:2px;}
+.osi-proto{font-size:11px;color:var(--cyan);margin-top:3px;font-family:'Space Mono';}
+.layer-detail{
+  background:var(--card2);border:1px solid var(--border2);
+  border-radius:12px;padding:20px;
+  transition:all 0.3s;
+}
+.layer-detail h3{font-size:18px;font-weight:800;margin-bottom:10px;}
+.layer-detail p{font-size:14px;color:var(--muted2);line-height:1.7;margin-bottom:12px;}
+.proto-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.proto-chip{
+  background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.2);
+  color:var(--cyan);font-size:11px;font-weight:700;
+  padding:3px 10px;border-radius:20px;font-family:'Space Mono';
+}
+.proto-chip.dev{background:rgba(139,92,246,0.1);border-color:rgba(139,92,246,0.3);color:#a78bfa;}
+.keyword-box{
+  background:rgba(0,229,255,0.07);border-left:3px solid var(--cyan);
+  padding:10px 14px;border-radius:0 8px 8px 0;margin-top:12px;
+}
+.keyword-box span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.keyword-box strong{font-size:16px;color:var(--cyan);display:block;margin-top:2px;}
+
+/* ===== TCP/IP ===== */
+.tcpip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:28px;}
+.tcpip-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:18px;
+  transition:border-color 0.2s;
+}
+.tcpip-card:hover{border-color:var(--purple);}
+.tcpip-card h3{font-size:15px;font-weight:700;margin-bottom:8px;}
+.tcpip-card p{font-size:13px;color:var(--muted2);line-height:1.6;margin-bottom:12px;}
+.compare-table{width:100%;border-collapse:collapse;margin-top:20px;}
+.compare-table th{background:var(--card2);padding:12px 16px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;border:1px solid var(--border);}
+.compare-table td{padding:12px 16px;font-size:13px;border:1px solid var(--border);vertical-align:top;line-height:1.6;}
+.compare-table tr:hover td{background:rgba(0,229,255,0.03);}
+.compare-table .osi-col{color:var(--cyan);}
+.compare-table .tcp-col{color:#a78bfa;}
+
+/* ===== IEEE ===== */
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+.filter-btn{
+  background:var(--card);border:1px solid var(--border);
+  color:var(--muted);font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;
+  padding:7px 14px;border-radius:8px;cursor:pointer;
+  transition:all 0.2s;text-transform:uppercase;letter-spacing:1px;
+}
+.filter-btn:hover{color:var(--text);border-color:var(--border2);}
+.filter-btn.active{background:rgba(0,229,255,0.1);border-color:var(--cyan);color:var(--cyan);}
+.ieee-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;}
+.ieee-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:16px;transition:border-color 0.2s,transform 0.2s;
+}
+.ieee-card:hover{border-color:var(--cyan);transform:translateY(-2px);}
+.ieee-card .code{font-family:'Space Mono';font-size:13px;color:var(--cyan);font-weight:700;margin-bottom:6px;}
+.ieee-card .name{font-size:14px;font-weight:700;margin-bottom:4px;}
+.ieee-card .desc{font-size:12px;color:var(--muted2);line-height:1.5;}
+.ieee-card .status{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;display:inline-block;margin-top:8px;}
+.status-active{background:rgba(0,230,118,0.12);color:var(--green);}
+.status-inactive{background:rgba(255,82,82,0.12);color:var(--danger);}
+.status-dev{background:rgba(255,215,64,0.12);color:var(--yellow);}
+
+/* ===== CUESTIONARIO ===== */
+.q-grid{display:flex;flex-direction:column;gap:14px;}
+.q-item{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;cursor:pointer;
+  transition:border-color 0.2s;
+}
+.q-item:hover{border-color:var(--border2);}
+.q-header{
+  display:flex;align-items:center;gap:14px;padding:16px 18px;
+}
+.q-num{
+  font-family:'Space Mono';font-size:13px;font-weight:700;color:var(--cyan);
+  background:rgba(0,229,255,0.1);padding:4px 9px;border-radius:6px;min-width:36px;text-align:center;
+}
+.q-text{font-size:14px;font-weight:600;flex:1;line-height:1.5;}
+.q-arrow{color:var(--muted);font-size:18px;transition:transform 0.2s;}
+.q-answer{
+  display:none;padding:14px 18px 18px 52px;
+  font-size:13px;color:var(--muted2);line-height:1.7;
+  border-top:1px solid var(--border);
+  background:rgba(0,229,255,0.03);
+}
+.q-item.open .q-answer{display:block;}
+.q-item.open .q-arrow{transform:rotate(90deg);color:var(--cyan);}
+.q-item.open{border-color:var(--cyan);}
+
+/* ===== FLASHCARDS ===== */
+.fc-area{max-width:580px;margin:0 auto;}
+.fc-counter{text-align:center;font-family:'Space Mono';font-size:12px;color:var(--muted);margin-bottom:18px;}
+.fc-wrapper{perspective:1000px;height:260px;cursor:pointer;margin-bottom:20px;}
+.fc-inner{
+  position:relative;width:100%;height:100%;
+  transform-style:preserve-3d;transition:transform 0.55s cubic-bezier(0.23,1,0.32,1);
+}
+.fc-inner.flipped{transform:rotateY(180deg);}
+.fc-front,.fc-back{
+  position:absolute;width:100%;height:100%;
+  backface-visibility:hidden;border-radius:16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px;text-align:center;
+}
+.fc-front{
+  background:var(--card);border:1px solid var(--border);
+}
+.fc-front p{font-size:18px;font-weight:700;line-height:1.5;}
+.fc-front .hint{font-size:12px;color:var(--muted);margin-top:14px;text-transform:uppercase;letter-spacing:1px;}
+.fc-back{
+  background:linear-gradient(135deg,var(--card) 0%,rgba(0,229,255,0.06) 100%);
+  border:1px solid rgba(0,229,255,0.3);
+  transform:rotateY(180deg);
+}
+.fc-back p{font-size:15px;color:var(--text);line-height:1.65;}
+.fc-controls{display:flex;gap:12px;justify-content:center;}
+.fc-btn{
+  background:var(--card);border:1px solid var(--border);
+  color:var(--text);font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;
+  padding:10px 22px;border-radius:10px;cursor:pointer;transition:all 0.2s;
+}
+.fc-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+.fc-btn.primary{background:rgba(0,229,255,0.1);border-color:var(--cyan);color:var(--cyan);}
+.fc-progress{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:18px;}
+.fc-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background 0.2s;}
+.fc-dot.done{background:var(--cyan);}
+.fc-dot.current{background:var(--purple);}
+
+/* ===== QUIZ ===== */
+.quiz-wrap{max-width:640px;margin:0 auto;}
+.quiz-prog{display:flex;gap:5px;margin-bottom:24px;flex-wrap:wrap;}
+.qp-dot{flex:1;min-width:14px;height:5px;border-radius:3px;background:var(--border);transition:background 0.3s;}
+.qp-dot.done{background:var(--green);}
+.qp-dot.current{background:var(--cyan);}
+.qp-dot.wrong{background:var(--danger);}
+.quiz-num{font-size:12px;color:var(--muted);margin-bottom:8px;font-family:'Space Mono';text-transform:uppercase;}
+.quiz-q{font-size:19px;font-weight:800;margin-bottom:22px;line-height:1.4;}
+.quiz-opts{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.quiz-opt{
+  background:var(--card);border:1px solid var(--border);
+  color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;
+  padding:13px 18px;border-radius:10px;cursor:pointer;text-align:left;
+  transition:all 0.18s;
+}
+.quiz-opt:hover:not(:disabled){border-color:var(--cyan);color:var(--cyan);background:rgba(0,229,255,0.05);}
+.quiz-opt.correct{background:rgba(0,230,118,0.12);border-color:var(--green);color:var(--green);}
+.quiz-opt.wrong{background:rgba(255,82,82,0.1);border-color:var(--danger);color:var(--danger);}
+.quiz-opt:disabled{cursor:default;}
+.quiz-fb{
+  padding:14px 18px;border-radius:10px;font-size:13px;line-height:1.6;
+  display:none;margin-bottom:16px;
+}
+.quiz-fb.show{display:block;}
+.quiz-fb.ok{background:rgba(0,230,118,0.08);border:1px solid rgba(0,230,118,0.25);color:#a7f3d0;}
+.quiz-fb.fail{background:rgba(255,82,82,0.08);border:1px solid rgba(255,82,82,0.25);color:#fca5a5;}
+.quiz-next-btn{
+  background:rgba(0,229,255,0.1);border:1px solid var(--cyan);
+  color:var(--cyan);font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;
+  padding:11px 26px;border-radius:10px;cursor:pointer;display:none;transition:all 0.2s;
+}
+.quiz-next-btn:hover{background:rgba(0,229,255,0.18);}
+.score-box{text-align:center;padding:40px 20px;}
+.score-big{font-family:'Space Mono';font-size:64px;font-weight:700;color:var(--cyan);}
+.score-lbl{font-size:16px;color:var(--muted2);margin-bottom:16px;}
+.score-msg{font-size:15px;color:var(--muted2);line-height:1.7;max-width:420px;margin:20px auto 28px;}
+.btn-restart{
+  background:var(--card);border:1px solid var(--border);
+  color:var(--text);font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;
+  padding:12px 28px;border-radius:10px;cursor:pointer;transition:all 0.2s;
+}
+.btn-restart:hover{border-color:var(--cyan);color:var(--cyan);}
+
+/* ===== ACL PRACTICA ===== */
+.acl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
+.acl-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:20px;
+}
+.acl-card h3{font-size:15px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.acl-card p,.acl-card li{font-size:13px;color:var(--muted2);line-height:1.7;}
+.acl-card ul{padding-left:18px;}
+.code-block{
+  background:#060a10;border:1px solid var(--border);
+  border-radius:10px;padding:16px;margin-top:12px;
+  font-family:'Space Mono';font-size:12px;line-height:1.8;
+  color:#a0c4e8;overflow-x:auto;white-space:pre;
+}
+.code-block .comment{color:#3d5a70;}
+.code-block .cmd{color:var(--cyan);}
+.code-block .val{color:var(--orange);}
+.code-block .kw{color:var(--purple);}
+.topology-img{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:20px;margin-bottom:20px;
+  display:flex;align-items:center;justify-content:center;min-height:120px;
+  font-size:13px;color:var(--muted);text-align:center;
+}
+.network-diagram{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;font-size:12px;}
+.net-row{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;}
+.net-node{
+  background:var(--card2);border:1px solid var(--border2);
+  border-radius:8px;padding:8px 12px;text-align:center;font-size:11px;font-weight:700;
+}
+.net-node.router{border-color:var(--cyan);color:var(--cyan);}
+.net-node.switch{border-color:var(--purple);color:#a78bfa;}
+.net-node.pc{border-color:var(--muted);color:var(--muted2);}
+.net-node.pc.special{border-color:var(--green);color:var(--green);}
+.net-line{width:2px;height:20px;background:var(--border2);}
+.net-hline{height:2px;width:40px;background:var(--border2);}
+
+/* ===== SCROLL ===== */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--muted);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">INF·4260</div>
+  <button class="nav-btn active" onclick="show('home',this)">🏠 Inicio</button>
+  <button class="nav-btn" onclick="show('osi',this)">🧱 Modelo OSI</button>
+  <button class="nav-btn" onclick="show('tcpip',this)">🌐 TCP/IP</button>
+  <button class="nav-btn" onclick="show('ieee',this)">📡 IEEE 802</button>
+  <button class="nav-btn" onclick="show('cuestionario',this)">📋 Cuestionario</button>
+  <button class="nav-btn" onclick="show('flashcards',this)">🃏 Flashcards</button>
+  <button class="nav-btn" onclick="show('quiz',this)">✅ Quiz</button>
+  <button class="nav-btn" onclick="show('acl',this)">🔒 Práctica ACL</button>
+</nav>
+
+<!-- ====== HOME ====== -->
+<div id="home" class="section active">
+  <div class="hero">
+    <div class="badge">● Unidad III — UASD</div>
+    <h1>Modelo OSI, TCP/IP<br>& Normas IEEE</h1>
+    <p>Todo lo que necesitas para dominar la Unidad III de Redes de Procesamiento de Datos — explicaciones, flashcards, quiz y más.</p>
+    <div class="hero-stats">
+      <div class="stat-card" onclick="show('osi',document.querySelectorAll('.nav-btn')[1])">
+        <div class="stat-num">7</div>
+        <div class="stat-lbl">Capas OSI</div>
+      </div>
+      <div class="stat-card" onclick="show('tcpip',document.querySelectorAll('.nav-btn')[2])">
+        <div class="stat-num">4</div>
+        <div class="stat-lbl">Capas TCP/IP</div>
+      </div>
+      <div class="stat-card" onclick="show('ieee',document.querySelectorAll('.nav-btn')[3])">
+        <div class="stat-num">22+</div>
+        <div class="stat-lbl">Normas IEEE</div>
+      </div>
+      <div class="stat-card" onclick="show('cuestionario',document.querySelectorAll('.nav-btn')[4])">
+        <div class="stat-num">34</div>
+        <div class="stat-lbl">Preguntas</div>
+      </div>
+      <div class="stat-card" onclick="show('flashcards',document.querySelectorAll('.nav-btn')[5])">
+        <div class="stat-num">25</div>
+        <div class="stat-lbl">Flashcards</div>
+      </div>
+      <div class="stat-card" onclick="show('quiz',document.querySelectorAll('.nav-btn')[6])">
+        <div class="stat-num">20</div>
+        <div class="stat-lbl">Quiz Pregs.</div>
+      </div>
+    </div>
+  </div>
+  <div style="max-width:680px;margin:0 auto;padding:0 24px;">
+    <div class="sec-tag">Guía de estudio</div>
+    <div class="sec-heading">¿Por dónde <span>empezar</span>?</div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;gap:14px;align-items:center;">
+        <div style="font-size:28px;">1️⃣</div>
+        <div><div style="font-weight:700;margin-bottom:4px;">Lee el Modelo OSI</div><div style="font-size:13px;color:var(--muted2);">Entiende las 7 capas, sus funciones y protocolos. Haz clic en cada capa para ver detalles.</div></div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;gap:14px;align-items:center;">
+        <div style="font-size:28px;">2️⃣</div>
+        <div><div style="font-weight:700;margin-bottom:4px;">Compara OSI con TCP/IP</div><div style="font-size:13px;color:var(--muted2);">Entiende las similitudes, diferencias y el proceso de encapsulamiento.</div></div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;gap:14px;align-items:center;">
+        <div style="font-size:28px;">3️⃣</div>
+        <div><div style="font-weight:700;margin-bottom:4px;">Estudia las normas IEEE</div><div style="font-size:13px;color:var(--muted2);">Familiarízate con los estándares 802.x más importantes para tu examen.</div></div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;gap:14px;align-items:center;">
+        <div style="font-size:28px;">4️⃣</div>
+        <div><div style="font-weight:700;margin-bottom:4px;">Responde el Cuestionario</div><div style="font-size:13px;color:var(--muted2);">34 preguntas de práctica con respuestas completas. Úsalas para preparar la tarea.</div></div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;gap:14px;align-items:center;">
+        <div style="font-size:28px;">5️⃣</div>
+        <div><div style="font-weight:700;margin-bottom:4px;">Pon a prueba tu memoria</div><div style="font-size:13px;color:var(--muted2);">Usa las Flashcards para repasar rápido y el Quiz para medir tu dominio real.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== OSI ====== -->
+<div id="osi" class="section">
+  <div class="sec-tag">Modelo de referencia</div>
+  <div class="sec-heading">Las <span>7 Capas</span> del Modelo OSI</div>
+  <p style="font-size:14px;color:var(--muted2);margin-bottom:28px;line-height:1.7;">El modelo OSI fue elaborado por la ISO en 1984. Es una normativa de 7 capas que define las fases por las que deben pasar los datos para viajar de un dispositivo a otro. <strong>Haz clic en una capa para ver sus detalles.</strong></p>
+  <div class="osi-wrapper">
+    <div class="osi-stack" id="osiStack"></div>
+    <div class="layer-detail" id="layerDetail">
+      <div style="text-align:center;padding:30px 0;color:var(--muted);">
+        <div style="font-size:36px;margin-bottom:12px;">👆</div>
+        <div style="font-size:14px;">Selecciona una capa para ver sus detalles, protocolos y dispositivos</div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:32px;">
+    <div class="sec-tag">Proceso de encapsulamiento</div>
+    <div class="sec-heading" style="font-size:22px;">Cómo viajan los <span>datos</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:20px 0 10px;">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 16px;text-align:center;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;">Capas 7-5</div>
+        <div style="font-weight:700;color:var(--cyan);">DATOS</div>
+      </div>
+      <div style="color:var(--muted);font-size:18px;">→</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 16px;text-align:center;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;">Capa 4</div>
+        <div style="font-weight:700;color:#a78bfa;">SEGMENTO</div>
+      </div>
+      <div style="color:var(--muted);font-size:18px;">→</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 16px;text-align:center;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;">Capa 3</div>
+        <div style="font-weight:700;color:var(--orange);">PAQUETE</div>
+      </div>
+      <div style="color:var(--muted);font-size:18px;">→</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 16px;text-align:center;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;">Capa 2</div>
+        <div style="font-weight:700;color:var(--green);">TRAMA</div>
+      </div>
+      <div style="color:var(--muted);font-size:18px;">→</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 16px;text-align:center;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;">Capa 1</div>
+        <div style="font-weight:700;color:var(--pink);">BITS</div>
+      </div>
+    </div>
+    <p style="font-size:13px;color:var(--muted2);text-align:center;margin-top:10px;">Cada capa agrega su encabezado al bajar (emisor) y lo retira al subir (receptor)</p>
+  </div>
+</div>
+
+<!-- ====== TCP/IP ====== -->
+<div id="tcpip" class="section">
+  <div class="sec-tag">Protocolo de Internet</div>
+  <div class="sec-heading">Modelo <span>TCP/IP</span></div>
+  <p style="font-size:14px;color:var(--muted2);margin-bottom:28px;line-height:1.7;">Creado por Vint Cerf en 1974 en Stanford. El modelo TCP/IP es la aplicación práctica del OSI a Internet, con solo 4 capas. Sus dos protocolos principales: <strong style="color:var(--cyan)">IP</strong> (Internet Protocol) y <strong style="color:var(--purple)">TCP</strong> (Transmission Control Protocol).</p>
+  <div class="tcpip-grid">
+    <div class="tcpip-card">
+      <div class="tag t-cyan">Capa 4</div>
+      <h3>🖥️ Aplicación</h3>
+      <p>Proporciona servicios de red e interfaz con el usuario. Fusiona las capas de Aplicación, Presentación y Sesión del OSI.</p>
+      <div class="proto-chips">
+        <span class="proto-chip">HTTP</span><span class="proto-chip">FTP</span><span class="proto-chip">SMTP</span><span class="proto-chip">DNS</span><span class="proto-chip">TELNET</span><span class="proto-chip">SSH</span><span class="proto-chip">DHCP</span>
+      </div>
+    </div>
+    <div class="tcpip-card">
+      <div class="tag t-purple">Capa 3</div>
+      <h3>🚛 Transporte (TCP)</h3>
+      <p>Garantiza que los paquetes lleguen sin errores y en secuencia (multiplexación de datagramas).</p>
+      <div class="proto-chips">
+        <span class="proto-chip">TCP</span><span class="proto-chip">UDP</span><span class="proto-chip">ICMP</span><span class="proto-chip">DCCP</span>
+      </div>
+      <p style="font-size:12px;margin-top:10px;"><strong style="color:var(--green)">TCP:</strong> Fiable, detecta errores · <strong style="color:var(--orange)">UDP:</strong> Rápido, sin garantía (streaming)</p>
+    </div>
+    <div class="tcpip-card">
+      <div class="tag t-orange">Capa 2</div>
+      <h3>🌍 Internet (IP)</h3>
+      <p>Proporciona el datagrama. Define la dirección IP y la ruta que sigue el paquete.</p>
+      <div class="proto-chips">
+        <span class="proto-chip">IP</span><span class="proto-chip">ICMP</span><span class="proto-chip">ARP</span><span class="proto-chip">RARP</span><span class="proto-chip">NAT</span><span class="proto-chip">RIP</span><span class="proto-chip">IPSEC</span>
+      </div>
+    </div>
+    <div class="tcpip-card">
+      <div class="tag t-green">Capa 1</div>
+      <h3>🔌 Acceso a Red (Física)</h3>
+      <p>Especifica el hardware, topología y cómo enrutar los datos. Determina LAN, WAN, WLAN, MAN.</p>
+      <div class="proto-chips">
+        <span class="proto-chip">Ethernet</span><span class="proto-chip">CSMA/CD</span><span class="proto-chip">ARP</span><span class="proto-chip">NDP</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-tag" style="margin-top:32px;">Comparación</div>
+  <div class="sec-heading" style="font-size:22px;">OSI <span>vs</span> TCP/IP</div>
+  <table class="compare-table">
+    <thead>
+      <tr><th>Aspecto</th><th class="osi-col">Modelo OSI</th><th class="tcp-col">Modelo TCP/IP</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>N° de capas</strong></td><td class="osi-col">7 capas</td><td class="tcp-col">4 capas</td></tr>
+      <tr><td><strong>Capas superiores</strong></td><td class="osi-col">Aplicación, Presentación, Sesión (separadas)</td><td class="tcp-col">Fusionadas en una sola capa de Aplicación</td></tr>
+      <tr><td><strong>Capas inferiores</strong></td><td class="osi-col">Enlace de Datos + Física (separadas)</td><td class="tcp-col">Fusionadas en una capa de Acceso a Red</td></tr>
+      <tr><td><strong>Uso en redes reales</strong></td><td class="osi-col">Modelo teórico de referencia, guía de diseño</td><td class="tcp-col">Estándar real de Internet</td></tr>
+      <tr><td><strong>Desarrollo</strong></td><td class="osi-col">ISO, 1984</td><td class="tcp-col">Vint Cerf, 1974 (Stanford)</td></tr>
+      <tr><td><strong>Similitudes</strong></td><td colspan="2">Ambos se dividen en capas · Tienen capas de Aplicación, Transporte y Red · Usan conmutación de paquetes</td></tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top:28px;">
+    <div class="sec-tag">Encapsulamiento IP</div>
+    <div class="sec-heading" style="font-size:22px;">Estructura de una <span>Trama</span></div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;overflow-x:auto;">
+      <div style="display:flex;gap:0;min-width:500px;font-size:12px;font-family:'Space Mono';text-align:center;">
+        <div style="flex:2;background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.3);border-radius:8px 0 0 8px;padding:12px 8px;">
+          <div style="color:var(--muted);font-size:10px;margin-bottom:4px;">ETHERNET HEADER</div>
+          <div style="color:var(--cyan);">MAC Orig · MAC Dest</div>
+        </div>
+        <div style="flex:1.5;background:rgba(255,145,0,0.08);border:1px solid rgba(255,145,0,0.25);padding:12px 8px;">
+          <div style="color:var(--muted);font-size:10px;margin-bottom:4px;">IP HEADER</div>
+          <div style="color:var(--orange);">IP Orig · IP Dest</div>
+        </div>
+        <div style="flex:1.5;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.25);padding:12px 8px;">
+          <div style="color:var(--muted);font-size:10px;margin-bottom:4px;">TCP HEADER</div>
+          <div style="color:#a78bfa;">Puerto · Seq</div>
+        </div>
+        <div style="flex:1;background:rgba(0,230,118,0.08);border:1px solid rgba(0,230,118,0.2);padding:12px 8px;">
+          <div style="color:var(--muted);font-size:10px;margin-bottom:4px;">HTTP HDR</div>
+          <div style="color:var(--green);">GET /</div>
+        </div>
+        <div style="flex:2;background:rgba(255,215,64,0.08);border:1px solid rgba(255,215,64,0.2);border-radius:0 8px 8px 0;padding:12px 8px;">
+          <div style="color:var(--muted);font-size:10px;margin-bottom:4px;">DATA</div>
+          <div style="color:var(--yellow);">Payload</div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:12px;">TRAMA completa → cada capa "envuelve" los datos del nivel superior como una matrioshka</p>
+    </div>
+  </div>
+</div>
+
+<!-- ====== IEEE ====== -->
+<div id="ieee" class="section">
+  <div class="sec-tag">Estándares de red</div>
+  <div class="sec-heading">Normas <span>IEEE 802</span></div>
+  <p style="font-size:14px;color:var(--muted2);margin-bottom:20px;line-height:1.7;">El IEEE (<em>Institute of Electrical and Electronics Engineers</em>) fue fundado en 1884. Tiene ~425,000 miembros en 160 países. Produce más del 30% de la literatura de ingeniería eléctrica mundial. Entre sus fundadores: Thomas Edison, Alexander Graham Bell y Franklin Leonard Pope.</p>
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="filterIEEE('all',this)">Todos</button>
+    <button class="filter-btn" onclick="filterIEEE('ethernet',this)">Ethernet</button>
+    <button class="filter-btn" onclick="filterIEEE('wifi',this)">Inalámbrico</button>
+    <button class="filter-btn" onclick="filterIEEE('mgmt',this)">Gestión LAN</button>
+    <button class="filter-btn" onclick="filterIEEE('inactive',this)">Inactivos</button>
+  </div>
+  <div class="ieee-grid" id="ieeeGrid"></div>
+</div>
+
+<!-- ====== CUESTIONARIO ====== -->
+<div id="cuestionario" class="section">
+  <div class="sec-tag">Práctica 3 — INF-4260</div>
+  <div class="sec-heading">Cuestionario <span>34 Preguntas</span></div>
+  <p style="font-size:14px;color:var(--muted2);margin-bottom:24px;">Haz clic en cada pregunta para ver la respuesta completa.</p>
+  <div class="q-grid" id="qGrid"></div>
+</div>
+
+<!-- ====== FLASHCARDS ====== -->
+<div id="flashcards" class="section">
+  <div class="sec-tag">Repaso rápido</div>
+  <div class="sec-heading">🃏 <span>Flashcards</span></div>
+  <p style="font-size:14px;color:var(--muted2);margin-bottom:24px;">Haz clic en la tarjeta para ver la respuesta. Navega con las flechas.</p>
+  <div class="fc-area">
+    <div class="fc-counter" id="fcCounter">1 / 25</div>
+    <div class="fc-wrapper" onclick="flipCard()">
+      <div class="fc-inner" id="fcInner">
+        <div class="fc-front">
+          <p id="fcQ"></p>
+          <div class="hint">👆 Clic para ver respuesta</div>
+        </div>
+        <div class="fc-back">
+          <p id="fcA"></p>
+        </div>
+      </div>
+    </div>
+    <div class="fc-controls">
+      <button class="fc-btn" onclick="prevCard()">← Anterior</button>
+      <button class="fc-btn primary" onclick="flipCard()">Voltear</button>
+      <button class="fc-btn" onclick="nextCard()">Siguiente →</button>
+    </div>
+    <div class="fc-progress" id="fcProgress"></div>
+  </div>
+</div>
+
+<!-- ====== QUIZ ====== -->
+<div id="quiz" class="section">
+  <div class="sec-tag">Pon a prueba tu conocimiento</div>
+  <div class="sec-heading">Quiz <span>20 Preguntas</span></div>
+  <div class="quiz-wrap">
+    <div id="quizArea">
+      <div class="quiz-prog" id="quizProg"></div>
+      <div class="quiz-num" id="quizNum"></div>
+      <div class="quiz-q" id="quizQ"></div>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-fb" id="quizFb"></div>
+      <button class="quiz-next-btn" id="quizNext" onclick="nextQuestion()">Siguiente pregunta →</button>
+    </div>
+    <div class="score-box" id="scoreBox" style="display:none;">
+      <div class="score-big" id="scoreBig"></div>
+      <div class="score-lbl" id="scoreLbl"></div>
+      <div class="score-msg" id="scoreMsg"></div>
+      <button class="btn-restart" onclick="restartQuiz()">🔄 Volver a intentar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== ACL ====== -->
+<div id="acl" class="section">
+  <div class="sec-tag">Práctica — Cisco Packet Tracer</div>
+  <div class="sec-heading">Práctica <span>ACL</span></div>
+  <p style="font-size:14px;color:var(--muted2);margin-bottom:24px;line-height:1.7;">Configuración de Listas de Control de Acceso (ACLs) sobre la topología de la Práctica #2, que incluye 3 redes: <strong style="color:var(--cyan)">UASD Biblioteca</strong> (192.168.0.0), <strong style="color:var(--purple)">UASD Administración</strong> (192.168.1.0) y <strong style="color:var(--green)">UASD Sala Digital</strong> (192.168.2.0).</p>
+
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:24px;">
+    <div class="sec-tag">Topología de red</div>
+    <div class="network-diagram" style="margin-top:12px;">
+      <div class="net-row">
+        <div class="net-node router">Router Biblioteca<br><small>192.168.3.0 ↔ 192.168.4.0</small></div>
+        <div class="net-hline"></div>
+        <div class="net-node router">Router Admin</div>
+        <div class="net-hline"></div>
+        <div class="net-node router">Router Sala Digital</div>
+      </div>
+      <div class="net-row" style="gap:60px;">
+        <div class="net-line"></div>
+        <div class="net-line"></div>
+        <div class="net-line"></div>
+      </div>
+      <div class="net-row" style="gap:44px;align-items:flex-start;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div class="net-node switch">Switch Biblioteca</div>
+          <div class="net-row" style="gap:6px;">
+            <div class="net-node pc special">Recepción</div>
+            <div class="net-node pc special">Consulta Libro</div>
+            <div class="net-node pc special">Consulta Monografía</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div class="net-node switch">Switch Admin</div>
+          <div class="net-row" style="gap:6px;">
+            <div class="net-node pc">Secretaría</div>
+            <div class="net-node pc">Contabilidad</div>
+            <div class="net-node pc">Compra</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div class="net-node switch">Switch Sala Digital</div>
+          <div class="net-row" style="gap:6px;">
+            <div class="net-node pc special">Atención al Usuario</div>
+            <div class="net-node pc">Tareas</div>
+            <div class="net-node pc">Inscripción</div>
+            <div class="net-node pc" style="border-color:var(--orange);color:var(--orange);">🖨️ Impresora</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acl-grid">
+    <div class="acl-card">
+      <h3>📋 Regla 1 — Acceso Biblioteca</h3>
+      <p style="margin-bottom:10px;">Solo <strong style="color:var(--green)">Atención al Usuario</strong> (Sala Digital) puede comunicarse con <strong style="color:var(--cyan)">Consulta Libro</strong> y <strong style="color:var(--cyan)">Consulta Monografía</strong>. Ningún otro equipo puede acceder a ellos.</p>
+      <div class="code-block"><span class="comment">! En Router Biblioteca — entrada desde WAN</span>
+<span class="cmd">access-list</span> <span class="val">110</span> <span class="kw">permit</span> ip <span class="val">host 192.168.2.X</span> <span class="val">host 192.168.0.Y</span>
+<span class="cmd">access-list</span> <span class="val">110</span> <span class="kw">permit</span> ip <span class="val">host 192.168.2.X</span> <span class="val">host 192.168.0.Z</span>
+<span class="cmd">access-list</span> <span class="val">110</span> <span class="kw">deny</span>   ip <span class="val">any</span>             <span class="val">host 192.168.0.Y</span>
+<span class="cmd">access-list</span> <span class="val">110</span> <span class="kw">deny</span>   ip <span class="val">any</span>             <span class="val">host 192.168.0.Z</span>
+<span class="cmd">access-list</span> <span class="val">110</span> <span class="kw">permit</span> ip <span class="val">any any</span>
+
+<span class="comment">! Aplicar a la interfaz WAN entrante</span>
+<span class="cmd">interface</span> <span class="val">serial0/0/0</span>
+ ip <span class="cmd">access-group</span> <span class="val">110</span> <span class="kw">in</span></div>
+    </div>
+
+    <div class="acl-card">
+      <h3>🖨️ Regla 2 — Impresora</h3>
+      <p style="margin-bottom:10px;">Solo <strong style="color:var(--cyan)">Recepción</strong> (Biblioteca) puede enviar trabajos de impresión hacia la <strong style="color:var(--orange)">Impresora</strong> (Sala Digital). La impresora no puede iniciar comunicación con otros equipos.</p>
+      <div class="code-block"><span class="comment">! ACL para la impresora en Sala Digital</span>
+<span class="cmd">access-list</span> <span class="val">120</span> <span class="kw">permit</span> ip <span class="val">host 192.168.0.W</span> <span class="val">host 192.168.2.P</span>
+<span class="cmd">access-list</span> <span class="val">120</span> <span class="kw">deny</span>   ip <span class="val">any</span>              <span class="val">host 192.168.2.P</span>
+<span class="cmd">access-list</span> <span class="val">120</span> <span class="kw">permit</span> ip <span class="val">any any</span>
+
+<span class="comment">! Aplicar en Router Sala Digital</span>
+<span class="cmd">interface</span> <span class="val">fastEthernet0/0</span>
+ ip <span class="cmd">access-group</span> <span class="val">120</span> <span class="kw">in</span></div>
+    </div>
+
+    <div class="acl-card">
+      <h3>✅ Verificación</h3>
+      <p style="margin-bottom:10px;">Comandos para verificar que las ACLs funcionan correctamente en Cisco Packet Tracer:</p>
+      <div class="code-block"><span class="comment">! Ver las ACLs configuradas</span>
+<span class="cmd">show</span> <span class="val">access-lists</span>
+<span class="cmd">show</span> <span class="val">running-config</span>
+
+<span class="comment">! Verificar aplicación en interfaces</span>
+<span class="cmd">show</span> <span class="val">ip interface</span>
+
+<span class="comment">! Pruebas de conectividad (ping)</span>
+<span class="comment">! Desde Atención al Usuario:</span>
+<span class="cmd">ping</span> <span class="val">192.168.0.Y</span>  <span class="comment">✓ Debe funcionar</span>
+<span class="comment">! Desde Tareas (Sala Digital):</span>
+<span class="cmd">ping</span> <span class="val">192.168.0.Y</span>  <span class="comment">✗ Debe fallar</span>
+<span class="comment">! Desde Recepción → Impresora:</span>
+<span class="cmd">ping</span> <span class="val">192.168.2.P</span>  <span class="comment">✓ Debe funcionar</span></div>
+    </div>
+
+    <div class="acl-card">
+      <h3>📚 Conceptos clave — ACL</h3>
+      <ul style="margin-top:8px;">
+        <li><strong>ACL Estándar (1-99):</strong> Filtra solo por IP de origen. Se aplica cerca del destino.</li>
+        <li style="margin-top:6px;"><strong>ACL Extendida (100-199):</strong> Filtra por IP origen/destino, protocolo y puertos. Se aplica cerca del origen.</li>
+        <li style="margin-top:6px;"><strong>permit:</strong> Permite el tráfico que coincide con la condición.</li>
+        <li style="margin-top:6px;"><strong>deny:</strong> Bloquea el tráfico que coincide.</li>
+        <li style="margin-top:6px;"><strong>Regla implícita:</strong> Al final de cada ACL hay un <em>deny any</em> implícito.</li>
+        <li style="margin-top:6px;"><strong>in/out:</strong> Define si la ACL aplica al tráfico entrante o saliente en la interfaz.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== NAVIGATION =====
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+
+// ===== OSI DATA =====
+const layers = [
+  {
+    num:7, name:'Aplicación', color:'#00e5ff', keyword:'Navegadores Web',
+    protocols:['HTTP','FTP','SMTP','DNS','TELNET','SSH'], devices:[],
+    desc:'La capa más cercana al usuario. Suministra servicios de red a las aplicaciones. No proporciona servicios a otras capas OSI, solo a aplicaciones externas al modelo.',
+    detail:'Establece disponibilidad de socios de comunicación, sincroniza y establece acuerdos sobre recuperación de errores e integridad de datos. Ejemplos: hojas de cálculo, procesadores de texto, terminales bancarias, navegadores web.'
+  },
+  {
+    num:6, name:'Presentación', color:'#8b5cf6', keyword:'Formato de datos común',
+    protocols:['SSL/TLS','JPEG','MPEG','ASCII','EBCDIC'], devices:[],
+    desc:'Garantiza que la información enviada por la capa de Aplicación de un sistema pueda ser leída por la capa de Aplicación de otro sistema.',
+    detail:'Traduce entre formatos de datos usando un formato común. Se encarga del cifrado/descifrado de datos, compresión y descompresión, y conversión de formatos de caracteres.'
+  },
+  {
+    num:5, name:'Sesión', color:'#a78bfa', keyword:'Diálogos y conversaciones',
+    protocols:['NetBIOS','RPC','PPTP','SIP'], devices:[],
+    desc:'Establece, administra y finaliza las sesiones entre dos hosts que se comunican. Sincroniza el diálogo entre las capas de Presentación.',
+    detail:'Ofrece disposiciones para transferencia eficiente de datos, clase de servicio y registro de excepciones. Administra puntos de sincronización para recuperación de sesiones interrumpidas.'
+  },
+  {
+    num:4, name:'Transporte', color:'#f59e0b', keyword:'Calidad de servicio y confiabilidad',
+    protocols:['TCP','UDP','SCTP'], devices:[],
+    desc:'Segmenta datos en el host emisor y los reensambla en el receptor. Establece, mantiene y termina circuitos virtuales. Detecta y recupera errores.',
+    detail:'Aísla las capas superiores de los detalles de implementación del transporte. TCP: confiable, orientado a conexión. UDP: no confiable, sin conexión (más rápido). Se ubica en el límite entre protocolos de aplicación y de flujo de datos.'
+  },
+  {
+    num:3, name:'Red', color:'#ff9100', keyword:'Selección de ruta y enrutamiento',
+    protocols:['IP','IPX','ICMP','OSPF','RIP','EIGRP','BGP'], devices:['Router'],
+    desc:'Proporciona conectividad y selección de ruta entre hosts en redes geográficamente distintas. Las unidades de datos son PAQUETES.',
+    detail:'Protocolos enrutables (viajan con paquetes): IP, IPX, AppleTalk. Protocolos de enrutamiento (seleccionan rutas): RIP, IGRP, EIGRP, OSPF, BGP. El Router opera en esta capa.'
+  },
+  {
+    num:2, name:'Enlace de Datos', color:'#10b981', keyword:'Tramas y control de acceso al medio',
+    protocols:['Ethernet','PPP','HDLC','Frame Relay'], devices:['Switch','Bridge'],
+    desc:'Proporciona tránsito confiable de datos a través de un enlace físico. Maneja direccionamiento físico (MAC), topología, acceso a red, notificación de errores y entrega ordenada de tramas.',
+    detail:'Se divide en dos subcapas: LLC (Control de Enlace Lógico) que gestiona la comunicación entre la capa de red y MAC, y MAC (Control de Acceso al Medio) que define cómo los dispositivos acceden al medio físico.'
+  },
+  {
+    num:1, name:'Física', color:'#ef4444', keyword:'Señales y medios',
+    protocols:['RS-232','DSL','USB','Bluetooth'], devices:['Hub','Repetidor','Cable'],
+    desc:'Define especificaciones eléctricas, mecánicas, de procedimiento y funcionales para el enlace físico. Transmite bits en bruto.',
+    detail:'Características: niveles de voltaje, temporización de cambios de voltaje, velocidad de datos físicos, distancias máximas, conectores físicos. Transmisión binaria: 0s y 1s sobre cables, fibra óptica o señales inalámbricas.'
+  }
+];
+
+const osiStack = document.getElementById('osiStack');
+const layerDetail = document.getElementById('layerDetail');
+
+layers.forEach((l,i) => {
+  const div = document.createElement('div');
+  div.className = 'osi-layer';
+  div.innerHTML = `
+    <div class="osi-num" style="background:${l.color}">${l.num}</div>
+    <div class="osi-body">
+      <div class="osi-name">${l.name}</div>
+      <div class="osi-key">Clave: ${l.keyword}</div>
+      <div class="osi-proto">${l.protocols.slice(0,4).join(' · ')}</div>
+    </div>`;
+  div.onclick = () => {
+    document.querySelectorAll('.osi-layer').forEach(el=>el.classList.remove('selected'));
+    div.classList.add('selected');
+    layerDetail.innerHTML = `
+      <div class="tag" style="background:${l.color}22;color:${l.color}">Capa ${l.num}</div>
+      <h3 style="color:${l.color}">${l.name}</h3>
+      <p>${l.desc}</p>
+      <p style="font-size:13px;">${l.detail}</p>
+      <div style="margin-top:12px;">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Protocolos</div>
+        <div class="proto-chips">${l.protocols.map(p=>`<span class="proto-chip">${p}</span>`).join('')}</div>
+      </div>
+      ${l.devices.length ? `<div style="margin-top:10px;"><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Dispositivos</div><div class="proto-chips">${l.devices.map(d=>`<span class="proto-chip dev">${d}</span>`).join('')}</div></div>` : ''}
+      <div class="keyword-box"><span>Recuerda esta capa como:</span><strong>${l.keyword}</strong></div>`;
+  };
+  osiStack.appendChild(div);
+});
+
+// ===== IEEE DATA =====
+const ieeeData = [
+  {code:'IEEE 802.1',name:'Normalización de Interfaz',desc:'Arquitectura, gestión y control de redes. Incluye STP, VLANs y autenticación.',cat:'mgmt',active:true},
+  {code:'802.1d',name:'Spanning Tree Protocol',desc:'Previene loops en redes con switches redundantes.',cat:'mgmt',active:true},
+  {code:'802.1q',name:'VLAN',desc:'Redes de área local virtuales. Permite segmentar una LAN en múltiples redes lógicas.',cat:'mgmt',active:true},
+  {code:'802.1x',name:'Autenticación LAN',desc:'Estándar de control de acceso a puertos en redes LAN mediante autenticación.',cat:'mgmt',active:true},
+  {code:'IEEE 802.2',name:'Control de Enlace Lógico (LLC)',desc:'Subcapa del enlace de datos. Gestiona comunicación entre red y MAC.',cat:'mgmt',active:false},
+  {code:'IEEE 802.3',name:'Ethernet (CSMA/CD)',desc:'Estándar base de Ethernet. Define acceso al medio por detección de colisiones.',cat:'ethernet',active:true},
+  {code:'802.3u',name:'Fast Ethernet (100BaseT)',desc:'Ethernet a 100 Mbps sobre cable UTP.',cat:'ethernet',active:true},
+  {code:'802.3z',name:'Gigabit Ethernet (fibra)',desc:'Ethernet a 1000 Mbps sobre fibra óptica.',cat:'ethernet',active:true},
+  {code:'802.3ab',name:'Gigabit Ethernet (UTP)',desc:'Gigabit Ethernet sobre 4 pares UTP Cat5e.',cat:'ethernet',active:true},
+  {code:'802.3ae',name:'10 Gigabit Ethernet',desc:'Ethernet a 10 Gbps.',cat:'ethernet',active:true},
+  {code:'802.3i',name:'Ethernet 10BaseT',desc:'Ethernet sobre par trenzado a 10 Mbps.',cat:'ethernet',active:true},
+  {code:'IEEE 802.11',name:'Wi-Fi (WLAN)',desc:'Redes inalámbricas de área local. La norma base del Wi-Fi.',cat:'wifi',active:true},
+  {code:'802.11a',name:'Wi-Fi 5 GHz, 54 Mbps',desc:'Versión de 802.11 en banda de 5 GHz.',cat:'wifi',active:true},
+  {code:'802.11b',name:'Wi-Fi 2.4 GHz, 11 Mbps',desc:'Primera versión popular de Wi-Fi en 2.4 GHz.',cat:'wifi',active:true},
+  {code:'802.11g',name:'Wi-Fi 2.4 GHz, 54 Mbps',desc:'Mejora de 802.11b, compatible con b.',cat:'wifi',active:true},
+  {code:'802.11n',name:'Wi-Fi 4 (MIMO)',desc:'Wi-Fi de doble banda con tecnología MIMO. Hasta 600 Mbps.',cat:'wifi',active:true},
+  {code:'802.11ac',name:'Wi-Fi 5',desc:'Banda de 5 GHz, hasta varios Gbps.',cat:'wifi',active:true},
+  {code:'IEEE 802.15',name:'Bluetooth (WPAN)',desc:'Red de área personal inalámbrica. Base del Bluetooth.',cat:'wifi',active:true},
+  {code:'IEEE 802.16',name:'WiMAX',desc:'Redes de acceso metropolitanas inalámbricas de banda ancha.',cat:'wifi',active:true},
+  {code:'IEEE 802.4',name:'Token Bus LAN',desc:'Acceso al medio por token en topología bus.',cat:'mgmt',active:false},
+  {code:'IEEE 802.5',name:'Token Ring',desc:'Topología en anillo con paso de token.',cat:'mgmt',active:false},
+  {code:'IEEE 802.6',name:'Redes MAN (fibra)',desc:'Redes de área metropolitana sobre fibra óptica.',cat:'mgmt',active:false},
+  {code:'IEEE 802.20',name:'Mobile Broadband Wireless',desc:'Acceso inalámbrico de banda ancha móvil.',cat:'wifi',active:true},
+];
+
+function renderIEEE(filter){
+  const g = document.getElementById('ieeeGrid');
+  let data = ieeeData;
+  if(filter==='ethernet') data = data.filter(d=>d.cat==='ethernet');
+  else if(filter==='wifi') data = data.filter(d=>d.cat==='wifi');
+  else if(filter==='mgmt') data = data.filter(d=>d.cat==='mgmt');
+  else if(filter==='inactive') data = data.filter(d=>!d.active);
+  g.innerHTML = data.map(d=>`
+    <div class="ieee-card">
+      <div class="code">${d.code}</div>
+      <div class="name">${d.name}</div>
+      <div class="desc">${d.desc}</div>
+      <span class="status ${d.active?'status-active':'status-inactive'}">${d.active?'Activo':'Inactivo/Disuelto'}</span>
+    </div>`).join('');
+}
+renderIEEE('all');
+function filterIEEE(f,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderIEEE(f);
+}
+
+// ===== CUESTIONARIO =====
+const preguntas = [
+  {q:'¿Qué permite la capa de red?', a:'La capa de red proporciona conectividad y selección de ruta entre dos sistemas de hosts que pueden estar ubicados en redes geográficamente distintas. Permite identificar el enrutamiento existente entre una o más redes, asignar direcciones lógicas (IP) y determinar la mejor ruta para enviar los paquetes.'},
+  {q:'¿Cuáles son los procesos que utiliza la capa de red?', a:'Los procesos principales son: (1) Enrutamiento: selección de la mejor ruta usando protocolos como RIP, OSPF, EIGRP, BGP. (2) Direccionamiento lógico (IP). (3) Encapsulamiento en paquetes/datagramas. (4) Fragmentación y reensamblado de paquetes.'},
+  {q:'¿Para qué se utiliza el encabezado IP?', a:'El encabezado IP contiene información esencial para el enrutamiento: dirección IP de origen, dirección IP de destino, TTL (tiempo de vida del paquete), protocolo de capa superior, longitud total, fragmentación, entre otros. Permite a los routers determinar hacia dónde enviar el paquete en la red.'},
+  {q:'¿Qué función tiene la norma IEEE para las redes locales?', a:'Las normas IEEE 802.x estandarizan el funcionamiento de las redes locales, definiendo especificaciones técnicas para el acceso al medio, velocidades de transmisión, formatos de tramas y protocolos de comunicación. Garantizan la interoperabilidad entre equipos de distintos fabricantes y establecen estándares para Ethernet (802.3), Wi-Fi (802.11), Bluetooth (802.15), VLANs (802.1q), entre otros.'},
+  {q:'¿Qué función tiene el host en la capa de red?', a:'El host en la capa de red es responsable de: crear el paquete IP con la dirección de origen y destino, fragmentar los datagramas si son demasiado grandes, reensamblar los fragmentos en el destino, y decidir si el destino está en la red local o si debe enviarse al router. A diferencia del router, el host final no enruta paquetes hacia otras redes.'},
+  {q:'¿Para qué se utilizan los protocolos de la capa de aplicación?', a:'Los protocolos de la capa de aplicación proporcionan servicios de red directamente a las aplicaciones del usuario. Definen cómo las aplicaciones se comunican a través de la red: cómo solicitar recursos (HTTP), transferir archivos (FTP), enviar correos (SMTP), resolver nombres de dominio (DNS), gestionar sesiones remotas (TELNET/SSH), entre otros.'},
+  {q:'Mencione los protocolos más conocidos de la capa de aplicación', a:'HTTP (páginas web), HTTPS (web segura), FTP (transferencia de archivos), SFTP (FTP seguro), SMTP (envío de correo), POP3/IMAP (recepción de correo), DNS (resolución de nombres), DHCP (asignación dinámica de IP), TELNET (acceso remoto), SSH (acceso remoto seguro), SNMP (administración de red), RIP (información de enrutamiento).'},
+  {q:'¿Qué es la capa de aplicación?', a:'La capa de aplicación (Capa 7 en OSI) es la más cercana al usuario. Suministra servicios de red a las aplicaciones del usuario final. A diferencia de las demás capas, no proporciona servicios a otras capas del modelo OSI, sino únicamente a las aplicaciones externas. En TCP/IP fusiona las funciones de Aplicación, Presentación y Sesión del modelo OSI.'},
+  {q:'Hable del estándar IEEE 802.11 y sus derivados.', a:'IEEE 802.11 define las redes inalámbricas de área local (WLAN/Wi-Fi). Sus principales derivados: 802.11a (5 GHz, 54 Mbps), 802.11b (2.4 GHz, 11 Mbps), 802.11g (2.4 GHz, 54 Mbps, compatible con b), 802.11n/Wi-Fi 4 (doble banda, MIMO, hasta 600 Mbps), 802.11ac/Wi-Fi 5 (5 GHz, múltiples Gbps), 802.11ax/Wi-Fi 6 (mayor eficiencia espectral). Operan principalmente en las capas Física y Enlace de Datos.'},
+  {q:'¿Para qué se utiliza el protocolo FTP?', a:'FTP (File Transfer Protocol) se utiliza para la transferencia interactiva de archivos entre un cliente y un servidor en una red. Permite subir y descargar archivos, listar directorios, crear y eliminar carpetas. Opera en la capa de Aplicación y usa los puertos TCP 20 (datos) y 21 (control). Existe SFTP/FTPS como versiones seguras.'},
+  {q:'¿Cuál es la función de la capa de transporte?', a:'La capa de transporte (Capa 4 OSI) segmenta los datos del host emisor y los reensambla en el receptor en una corriente de datos. Sus funciones: establecer, mantener y terminar conexiones virtuales, garantizar la confiabilidad del transporte, detectar y recuperar errores, controlar el flujo de datos, y multiplexar múltiples conexiones.'},
+  {q:'Menciona protocolos comunes de la capa de transporte', a:'TCP (Transmission Control Protocol): confiable, orientado a conexión, control de errores. UDP (User Datagram Protocol): no confiable, sin conexión, más rápido. SCTP (Stream Control Transmission Protocol): combina características de TCP y UDP. DCCP (Datagram Congestion Control Protocol): control de congestión para datagramas.'},
+  {q:'¿Cuál es la responsabilidad de los protocolos en la capa de transporte?', a:'Los protocolos de transporte son responsables de: segmentar los datos en unidades manejables, garantizar la entrega ordenada y sin errores (TCP), gestionar el control de flujo para no saturar al receptor, establecer y terminar conexiones, multiplexar aplicaciones mediante números de puerto, y proporcionar transparencia a las capas superiores respecto a los detalles de la red.'},
+  {q:'¿Qué es el protocolo TCP?', a:'TCP (Transmission Control Protocol) es un protocolo de transporte orientado a conexión que implementa transmisión fiable de datos. Establece una conexión mediante el "three-way handshake" (SYN, SYN-ACK, ACK). Garantiza que todos los segmentos lleguen en orden, detecta y retransmite paquetes perdidos, y controla el flujo y la congestión. Es el protocolo usado para HTTP, HTTPS, FTP, SMTP, etc.'},
+  {q:'¿Qué incluyen los segmentos TCP?', a:'Los segmentos TCP incluyen: puerto de origen, puerto de destino, número de secuencia (para ordenar los segmentos), número de confirmación (ACK), longitud del encabezado, flags de control (SYN, ACK, FIN, RST, PSH, URG), tamaño de ventana (control de flujo), checksum (detección de errores), puntero urgente, opciones y datos.'},
+  {q:'¿Cuál es la función de la capa de sesión?', a:'La capa de sesión (Capa 5 OSI) establece, administra y finaliza las sesiones de comunicación entre dos hosts. Sincroniza el diálogo entre las capas de Presentación, administra el intercambio de datos, proporciona puntos de control/sincronización para recuperación de sesiones, y ofrece servicios de clase de servicio y registro de excepciones.'},
+  {q:'¿Qué es la capa de sesión?', a:'La capa de sesión es la Capa 5 del modelo OSI. Gestiona el "diálogo" entre dos computadoras: quién puede transmitir, cuándo y por cuánto tiempo. Establece sesiones de comunicación, mantiene la conexión activa durante el intercambio de datos y la cierra ordenadamente al finalizar. Se puede recordar como "diálogos y conversaciones".'},
+  {q:'Fases de la capa de sesión.', a:'Las tres fases principales son: (1) Establecimiento de la sesión: se negocian los parámetros de la sesión y se autentican las partes. (2) Transferencia de datos: se intercambian los datos con puntos de sincronización para recuperación en caso de fallos. (3) Cierre de la sesión: se libera la conexión de forma ordenada, asegurando que todos los datos hayan sido transferidos correctamente.'},
+  {q:'¿Cómo se liberan las conexiones de sesión y transporte?', a:'Las conexiones se liberan de dos formas: (1) Liberación ordenada (graceful): ambas partes acuerdan terminar la sesión. En TCP se realiza con el intercambio de segmentos FIN y ACK (four-way handshake de cierre). (2) Liberación abrupta (abrupt): una de las partes cierra la conexión inmediatamente con un segmento RST en TCP, sin esperar confirmación. La capa de sesión asegura que todos los datos pendientes sean entregados antes del cierre ordenado.'},
+  {q:'¿Qué es la capa de presentación?', a:'La capa de presentación (Capa 6 OSI) actúa como "traductor" entre la red y las aplicaciones. Garantiza que la información enviada por la capa de Aplicación de un sistema pueda ser leída correctamente por la capa de Aplicación de otro sistema diferente. Se puede recordar como "formato de datos común".'},
+  {q:'Funciones principales de la capa de presentación', a:'Las funciones principales son: (1) Traducción de formatos de datos (ASCII, EBCDIC, Unicode). (2) Cifrado y descifrado de datos para seguridad. (3) Compresión y descompresión de datos para eficiencia. (4) Formateo de datos para compatibilidad entre sistemas. (5) Negociación de la sintaxis de transferencia de datos con la capa de aplicación.'},
+  {q:'¿Qué es el cifrado de datos?', a:'El cifrado (encriptación) es el proceso de transformar datos legibles (texto plano) en un formato ilegible (texto cifrado) usando un algoritmo matemático y una clave. Solo quien posea la clave correcta puede descifrar y leer la información original. Protege la confidencialidad de los datos durante la transmisión. Ejemplos: SSL/TLS, AES, RSA.'},
+  {q:'¿Qué es la compresión de datos?', a:'La compresión de datos es el proceso de reducir el tamaño de los datos eliminando redundancias o usando codificaciones más eficientes. Reduce el ancho de banda necesario y el tiempo de transmisión. Puede ser: (1) Sin pérdida (lossless): los datos originales se recuperan exactamente (ZIP, PNG). (2) Con pérdida (lossy): se eliminan datos no críticos para mayor compresión (JPEG, MP3).'},
+  {q:'¿Qué es el formateo de datos?', a:'El formateo de datos es la transformación de la información a un formato estándar o específico para su correcta interpretación. En la capa de presentación incluye la conversión entre diferentes representaciones de caracteres (ASCII ↔ EBCDIC), formatos de números (big-endian ↔ little-endian), formatos de archivos (texto, imágenes, video) y estructuras de datos entre diferentes sistemas operativos y arquitecturas.'},
+  {q:'¿Qué contiene una trama?', a:'Una trama (frame) de la Capa 2 contiene: (1) Preámbulo/delimitador de inicio. (2) Dirección MAC de destino. (3) Dirección MAC de origen. (4) Tipo/Longitud (indica el protocolo de capa superior). (5) Datos (payload), que encapsula el paquete IP. (6) FCS (Frame Check Sequence) — suma de verificación para detección de errores. El tamaño varía según el protocolo (Ethernet: 64-1518 bytes).'},
+  {q:'¿Cuáles son las subcapas del enlace de datos?', a:'La capa de Enlace de Datos se divide en dos subcapas: (1) LLC (Logical Link Control / Control de Enlace Lógico - IEEE 802.2): gestiona la comunicación entre la capa de red y la subcapa MAC, proporciona multiplexación de protocolos y control de errores. (2) MAC (Medium Access Control / Control de Acceso al Medio): controla cómo los dispositivos obtienen acceso al medio físico y define el direccionamiento físico (direcciones MAC).'},
+  {q:'¿Qué incluye la trama de la capa de enlace de datos?', a:'La trama de la capa de enlace de datos incluye: encabezado de trama (con direcciones MAC origen y destino, tipo de protocolo), los datos encapsulados de la capa de red (paquete IP), información de control de errores (FCS/CRC), y dependiendo del protocolo, puede incluir campos adicionales como VLAN tags (802.1q), prioridad (802.1p), etc.'},
+  {q:'¿Cuáles son los protocolos que pertenecen a la capa 2?', a:'Los principales protocolos de la Capa 2 (Enlace de Datos) son: Ethernet (IEEE 802.3), Wi-Fi (IEEE 802.11), PPP (Point-to-Point Protocol), HDLC (High-Level Data Link Control), Frame Relay, ATM (Asynchronous Transfer Mode), Token Ring (IEEE 802.5), y FDDI (Fiber Distributed Data Interface).'},
+  {q:'¿Qué permite el protocolo PPP?', a:'PPP (Point-to-Point Protocol) permite el establecimiento de conexiones directas entre dos nodos de red. Es usado principalmente en conexiones WAN (acceso a Internet por marcación, DSL). Funciones: autenticación (PAP, CHAP), compresión, cifrado, detección de errores, negociación de protocolos de red (IP, IPX), y multiplexación de protocolos en el mismo enlace.'},
+  {q:'¿Cuáles son las principales funciones y servicios realizados por la capa física?', a:'Las principales funciones son: (1) Definir las características eléctricas, mecánicas y funcionales del medio. (2) Transmitir bits en bruto (0s y 1s) por el medio. (3) Especificar niveles de voltaje y temporización. (4) Definir velocidades de transmisión. (5) Establecer distancias máximas de transmisión. (6) Especificar conectores y cables. (7) Activar, mantener y desactivar conexiones físicas.'},
+  {q:'¿Qué proporciona la capa física?', a:'La capa física proporciona los medios para transmitir bits de datos sin procesar a través de un medio de comunicación. Proporciona la interfaz entre el dispositivo y el medio de transmisión, define cómo convertir los datos digitales en señales adecuadas para el medio (eléctrica, óptica, electromagnética), y especifica todos los parámetros físicos del enlace.'},
+  {q:'¿Cuáles son los protocolos de la capa física?', a:'Los principales estándares y protocolos de la capa física incluyen: Ethernet (IEEE 802.3 en sus variantes físicas), Wi-Fi (IEEE 802.11), RS-232 (comunicación serial), USB, Bluetooth (IEEE 802.15), DSL (línea de suscriptor digital), T1/E1 (líneas digitales), SONET/SDH (fibra óptica), y CSMA/CD para control de acceso.'},
+  {q:'Menciona los equipos de hardware utilizados en la capa física.', a:'Los equipos que operan en la Capa 1 (Física) son: Hub (concentrador), Repetidor (regenera señal), Cables (par trenzado UTP/STP, coaxial, fibra óptica), Conectores (RJ-45, BNC, SC/LC para fibra), Transceptores, Módems (modulan/demodúlan señales), Puntos de acceso inalámbrico (en su parte física), y el NIC (tarjeta de red) en su componente físico.'},
+  {q:'¿Qué es la capa física?', a:'La capa física es la Capa 1 del modelo OSI, la más baja del modelo. Define las especificaciones eléctricas, mecánicas, de procedimiento y funcionales para activar, mantener y desactivar el enlace físico entre sistemas finales. Se ocupa de la transmisión de bits en bruto a través del medio de comunicación. Se puede recordar como "señales y medios".'},
+];
+
+const qGrid = document.getElementById('qGrid');
+preguntas.forEach((p,i)=>{
+  const div = document.createElement('div');
+  div.className = 'q-item';
+  div.innerHTML = `
+    <div class="q-header" onclick="toggleQ(this.parentElement)">
+      <span class="q-num">${i+1}</span>
+      <span class="q-text">${p.q}</span>
+      <span class="q-arrow">›</span>
+    </div>
+    <div class="q-answer">${p.a}</div>`;
+  qGrid.appendChild(div);
+});
+function toggleQ(el){el.classList.toggle('open');}
+
+// ===== FLASHCARDS =====
+const flashcards = [
+  {q:'¿En qué año elaboró la ISO el modelo OSI?', a:'En 1984. Su desarrollo comenzó en 1977. Lo publicó la UIT en 1983 y la ISO en 1984 como estándar internacional.'},
+  {q:'¿Cuántas capas tiene el modelo OSI y cómo se numeran?', a:'7 capas. Se numeran de abajo hacia arriba: 1-Física, 2-Enlace de Datos, 3-Red, 4-Transporte, 5-Sesión, 6-Presentación, 7-Aplicación.'},
+  {q:'¿Cuál es la palabra clave de la Capa 1 — Física?', a:'"Señales y medios". Se encarga de la transmisión binaria de bits: cables, conectores, voltajes, velocidades de datos.'},
+  {q:'¿Cuál es la palabra clave de la Capa 2 — Enlace de Datos?', a:'"Tramas y control de acceso al medio". Maneja direccionamiento MAC, topología, acceso a red y entrega confiable de tramas.'},
+  {q:'¿Cuál es la palabra clave de la Capa 3 — Red?', a:'"Selección de ruta, direccionamiento y enrutamiento". Maneja paquetes IP y determina la mejor ruta entre redes distintas.'},
+  {q:'¿Cuál es la palabra clave de la Capa 4 — Transporte?', a:'"Calidad de servicio y confiabilidad". Segmenta datos, garantiza entrega confiable y gestiona circuitos virtuales.'},
+  {q:'¿Cuál es la palabra clave de la Capa 5 — Sesión?', a:'"Diálogos y conversaciones". Establece, administra y finaliza sesiones entre dos hosts.'},
+  {q:'¿Cuál es la palabra clave de la Capa 6 — Presentación?', a:'"Formato de datos común". Traduce, cifra y comprime datos para que el receptor los entienda.'},
+  {q:'¿Cuál es la palabra clave de la Capa 7 — Aplicación?', a:'"Navegadores Web". Es la capa más cercana al usuario y provee servicios a las aplicaciones (HTTP, FTP, DNS).'},
+  {q:'Diferencia entre protocolo ENRUTABLE y de ENRUTAMIENTO', a:'Enrutable: viaja CON los paquetes (IP, IPX, AppleTalk). De enrutamiento: SELECCIONA las rutas (RIP, OSPF, EIGRP, BGP, IGRP).'},
+  {q:'¿Cómo se llaman las unidades de datos en cada capa?', a:'Capa 7-5: Datos · Capa 4: Segmento · Capa 3: Paquete/Datagrama · Capa 2: Trama · Capa 1: Bits'},
+  {q:'¿Cuántas capas tiene TCP/IP?', a:'4 capas: (1) Física/Acceso a red, (2) Internet (IP), (3) Transporte (TCP), (4) Aplicación. Creado por Vint Cerf en 1974.'},
+  {q:'Diferencia entre TCP y UDP', a:'TCP: fiable, orientado a conexión, detecta/recupera errores. Usado en HTTP, FTP. · UDP: no fiable, sin conexión, más rápido. Usado en streaming, videollamadas, juegos.'},
+  {q:'¿Qué hace el protocolo ARP?', a:'Address Resolution Protocol. Resuelve una dirección IP → dirección MAC. Ayuda al protocolo IP a dirigir datos en la red local.'},
+  {q:'¿Qué hace el protocolo NAT?', a:'Network Address Translation. Traduce una dirección IP privada a una pública para acceder a Internet y viceversa.'},
+  {q:'¿Qué hace el protocolo ICMP?', a:'Internet Control Message Protocol. Proporciona mensajes de diagnóstico y notificación de errores cuando fallan los datagramas IP. Es usado por el comando "ping".'},
+  {q:'¿Qué es el IEEE y cuándo fue fundado?', a:'Institute of Electrical and Electronics Engineers. Fundado en 1884. ~425,000 miembros en 160 países. Fundadores: Thomas Edison, Alexander Graham Bell, Franklin Leonard Pope.'},
+  {q:'¿Qué norma IEEE define el Wi-Fi?', a:'IEEE 802.11 — Redes inalámbricas WLAN. Sus variantes: 802.11a/b/g/n (Wi-Fi 4) / ac (Wi-Fi 5) / ax (Wi-Fi 6).'},
+  {q:'¿Qué norma IEEE define Ethernet?', a:'IEEE 802.3 — CSMA/CD. Variantes: 802.3u (Fast Ethernet 100Mbps), 802.3z (Gigabit fibra), 802.3ab (Gigabit UTP), 802.3ae (10 Gigabit).'},
+  {q:'¿Qué norma IEEE define Bluetooth?', a:'IEEE 802.15 — WPAN (Wireless Personal Area Network).'},
+  {q:'¿Qué norma IEEE define WiMAX?', a:'IEEE 802.16 — Redes de acceso metropolitanas inalámbricas de banda ancha.'},
+  {q:'¿Qué norma IEEE define las VLANs?', a:'IEEE 802.1q — Virtual Local Area Networks. Permite segmentar una red física en múltiples redes lógicas.'},
+  {q:'Proceso de encapsulamiento — los 5 pasos', a:'1. Crear datos (mensaje). 2. Empaquetar para transporte extremo a extremo (segmento). 3. Agregar dirección IP al encabezado (paquete). 4. Agregar encabezado de enlace de datos (trama). 5. Convertir a bits para transmisión física.'},
+  {q:'¿Qué diferencia al modelo OSI del TCP/IP en capas?', a:'TCP/IP fusiona Aplicación+Presentación+Sesión en una sola capa de Aplicación, y fusiona Enlace+Física en Acceso a Red. OSI tiene 7 capas separadas, TCP/IP solo 4.'},
+  {q:'¿Qué es el proceso de encapsulamiento y desencapsulamiento?', a:'Encapsulamiento: cada capa AGREGA su encabezado al bajar (emisor). Desencapsulamiento: cada capa RETIRA su encabezado al subir (receptor). Los datos viajan de Capa 7 hacia Capa 1 en el origen y de Capa 1 hacia Capa 7 en el destino.'},
+];
+
+let fcIdx = 0;
+function renderFC(){
+  const c = flashcards[fcIdx];
+  document.getElementById('fcQ').textContent = c.q;
+  document.getElementById('fcA').textContent = c.a;
+  document.getElementById('fcCounter').textContent = `${fcIdx+1} / ${flashcards.length}`;
+  document.getElementById('fcInner').classList.remove('flipped');
+  const prog = document.getElementById('fcProgress');
+  prog.innerHTML = flashcards.map((_,i)=>`<div class="fc-dot ${i<fcIdx?'done':i===fcIdx?'current':''}"></div>`).join('');
+}
+function flipCard(){document.getElementById('fcInner').classList.toggle('flipped');}
+function nextCard(){fcIdx=(fcIdx+1)%flashcards.length;renderFC();}
+function prevCard(){fcIdx=(fcIdx-1+flashcards.length)%flashcards.length;renderFC();}
+renderFC();
+
+// ===== QUIZ =====
+const quiz = [
+  {q:'¿En qué año elaboró la ISO el modelo de referencia OSI?',opts:['1977','1980','1984','1991'],ans:2,exp:'La ISO elaboró el modelo OSI en 1984. Su desarrollo comenzó en 1977 y fue publicado por la UIT en 1983.'},
+  {q:'¿Cuántas capas tiene el modelo OSI?',opts:['4','5','7','9'],ans:2,exp:'El modelo OSI tiene 7 capas: Física(1), Enlace(2), Red(3), Transporte(4), Sesión(5), Presentación(6), Aplicación(7).'},
+  {q:'¿Qué capa OSI se encarga de la transmisión binaria de bits?',opts:['Enlace de Datos','Red','Transporte','Física'],ans:3,exp:'La Capa 1 — Física define señales, cables, voltajes y velocidades. Recuerda: "señales y medios".'},
+  {q:'¿Cómo se llaman las unidades de datos de la Capa 3?',opts:['Bits','Tramas','Paquetes','Segmentos'],ans:2,exp:'En la Capa de Red, las unidades de datos se denominan paquetes (o datagramas).'},
+  {q:'¿Qué protocolo selecciona rutas (NO es enrutable)?',opts:['IP','IPX','OSPF','AppleTalk'],ans:2,exp:'OSPF, RIP, EIGRP y BGP son protocolos de ENRUTAMIENTO (seleccionan rutas). IP, IPX y AppleTalk son enrutables (viajan con los paquetes).'},
+  {q:'¿Qué capa OSI establece, administra y finaliza sesiones?',opts:['Presentación','Sesión','Transporte','Aplicación'],ans:1,exp:'La Capa 5 — Sesión gestiona el diálogo entre hosts. Recuerda: "diálogos y conversaciones".'},
+  {q:'¿Cuántas capas tiene el modelo TCP/IP?',opts:['3','4','5','7'],ans:1,exp:'TCP/IP tiene 4 capas: Acceso a Red, Internet (IP), Transporte (TCP) y Aplicación.'},
+  {q:'¿Cuál es la principal diferencia entre TCP y UDP?',opts:['TCP es más rápido que UDP','UDP garantiza entrega sin errores','TCP garantiza entrega confiable, UDP no','Son protocolos idénticos'],ans:2,exp:'TCP es confiable (detecta/recupera errores). UDP es más rápido pero sin garantía — se usa en streaming y videollamadas.'},
+  {q:'¿Qué ocurre durante el encapsulamiento al bajar por las capas OSI?',opts:['Se eliminan los encabezados','Se agregan encabezados en cada capa','Se comprime la información','Se encripta automáticamente'],ans:1,exp:'El encapsulamiento AGREGA encabezados al bajar: Datos → Segmento → Paquete → Trama → Bits.'},
+  {q:'¿En qué año fue fundado el IEEE?',opts:['1874','1884','1900','1947'],ans:1,exp:'El IEEE fue fundado en 1884. Entre sus fundadores: Thomas Edison, Alexander Graham Bell y Franklin Leonard Pope.'},
+  {q:'¿Qué estándar IEEE corresponde al Wi-Fi?',opts:['IEEE 802.3','IEEE 802.5','IEEE 802.11','IEEE 802.15'],ans:2,exp:'IEEE 802.11 define las redes inalámbricas WLAN (Wi-Fi).'},
+  {q:'¿Qué estándar IEEE corresponde a Bluetooth?',opts:['IEEE 802.11','IEEE 802.15','IEEE 802.16','IEEE 802.20'],ans:1,exp:'IEEE 802.15 define WPAN — Wireless Personal Area Network (Bluetooth).'},
+  {q:'¿Qué estándar IEEE corresponde a Ethernet (CSMA/CD)?',opts:['IEEE 802.1','IEEE 802.2','IEEE 802.3','IEEE 802.5'],ans:2,exp:'IEEE 802.3 define CSMA/CD — la base de Ethernet en todas sus variantes.'},
+  {q:'¿Qué combina TCP/IP que el OSI mantiene separado?',opts:['Capas Física y Enlace en una','Capas Red y Transporte en una','Aplicación + Presentación + Sesión en una','Solo la capa de Red'],ans:2,exp:'TCP/IP fusiona Aplicación + Presentación + Sesión del OSI en una sola capa de Aplicación. También fusiona Física+Enlace en Acceso a Red.'},
+  {q:'¿Qué hace el protocolo NAT?',opts:['Resuelve nombres a IPs','Resuelve IPs a MACs','Traduce IP privada a IP pública','Fragmenta paquetes grandes'],ans:2,exp:'NAT (Network Address Translation) convierte direcciones IP privadas a públicas para acceder a Internet.'},
+  {q:'¿En qué capa opera un Switch?',opts:['Capa 1 — Física','Capa 2 — Enlace de Datos','Capa 3 — Red','Capa 4 — Transporte'],ans:1,exp:'El Switch opera en la Capa 2 (Enlace de Datos), usando direcciones MAC para reenviar tramas.'},
+  {q:'¿En qué capa opera un Router?',opts:['Capa 1 — Física','Capa 2 — Enlace de Datos','Capa 3 — Red','Capa 5 — Sesión'],ans:2,exp:'El Router opera en la Capa 3 (Red), usando direcciones IP para seleccionar la mejor ruta entre redes.'},
+  {q:'¿Qué protocolo resuelve una dirección IP a dirección MAC?',opts:['RARP','ARP','NAT','ICMP'],ans:1,exp:'ARP (Address Resolution Protocol) resuelve IP → MAC. RARP hace lo inverso (MAC → IP).'},
+  {q:'¿Cuál es el protocolo que verifica conectividad (ping)?',opts:['TCP','UDP','ICMP','ARP'],ans:2,exp:'ICMP (Internet Control Message Protocol) proporciona mensajes de diagnóstico. El comando "ping" usa mensajes ICMP Echo Request/Reply.'},
+  {q:'¿Qué estándar IEEE define las VLANs?',opts:['IEEE 802.1d','IEEE 802.1q','IEEE 802.1x','IEEE 802.2'],ans:1,exp:'IEEE 802.1q define las VLAN (Virtual Local Area Networks), permitiendo segmentar una red física en múltiples redes lógicas.'},
+];
+
+let qIdx=0, score=0, wrongIdxs=[], answered=false;
+
+function renderQuiz(){
+  const q = quiz[qIdx];
+  document.getElementById('quizNum').textContent = `Pregunta ${qIdx+1} de ${quiz.length}`;
+  document.getElementById('quizQ').textContent = q.q;
+  document.getElementById('quizFb').className = 'quiz-fb';
+  document.getElementById('quizFb').innerHTML = '';
+  document.getElementById('quizNext').style.display = 'none';
+  answered = false;
+  const opts = document.getElementById('quizOpts');
+  opts.innerHTML = q.opts.map((o,i)=>`<button class="quiz-opt" onclick="selectOpt(${i})">${o}</button>`).join('');
+  const prog = document.getElementById('quizProg');
+  prog.innerHTML = quiz.map((_,i)=>{
+    let cls = i<qIdx ? (wrongIdxs.includes(i)?'wrong':'done') : i===qIdx?'current':'';
+    return `<div class="qp-dot ${cls}"></div>`;
+  }).join('');
+}
+
+function selectOpt(i){
+  if(answered) return;
+  answered = true;
+  const q = quiz[qIdx];
+  const btns = document.querySelectorAll('.quiz-opt');
+  btns.forEach(b=>b.disabled=true);
+  btns[q.ans].classList.add('correct');
+  const fb = document.getElementById('quizFb');
+  if(i===q.ans){
+    score++;
+    fb.className='quiz-fb ok show';
+    fb.innerHTML='✅ <strong>¡Correcto!</strong> '+q.exp;
+  } else {
+    btns[i].classList.add('wrong');
+    wrongIdxs.push(qIdx);
+    fb.className='quiz-fb fail show';
+    fb.innerHTML='❌ <strong>Incorrecto.</strong> '+q.exp;
+  }
+  document.getElementById('quizNext').style.display='block';
+}
+
+function nextQuestion(){
+  qIdx++;
+  if(qIdx>=quiz.length) showScore();
+  else renderQuiz();
+}
+
+function showScore(){
+  document.getElementById('quizArea').style.display='none';
+  const sb = document.getElementById('scoreBox');
+  sb.style.display='block';
+  const pct=Math.round((score/quiz.length)*100);
+  document.getElementById('scoreBig').textContent=`${score}/${quiz.length}`;
+  document.getElementById('scoreLbl').textContent=`${pct}% de respuestas correctas`;
+  let emoji,msg;
+  if(pct>=90){emoji='🏆';msg='¡Excelente! Dominas la Unidad III perfectamente. Estás listo para cualquier evaluación.';}
+  else if(pct>=70){emoji='💪';msg='¡Muy bien! Buen dominio del tema. Repasa las flashcards de los puntos que fallaste.';}
+  else if(pct>=50){emoji='📚';msg='Vas por buen camino. Repasa el Modelo OSI y los estándares IEEE, luego vuelve a intentarlo.';}
+  else{emoji='🔄';msg='No te rindas. Empieza por las explicaciones, usa el cuestionario y las flashcards, luego regresa aquí.';}
+  document.getElementById('scoreMsg').innerHTML=`<span style="font-size:48px">${emoji}</span><br><br>${msg}`;
+}
+
+function restartQuiz(){
+  qIdx=0;score=0;wrongIdxs=[];answered=false;
+  document.getElementById('quizArea').style.display='block';
+  document.getElementById('scoreBox').style.display='none';
+  renderQuiz();
+}
+renderQuiz();
+
+// ===== SERVICE WORKER (sin internet) =====
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(reg => console.log('[App] SW registrado ✓'))
+      .catch(err => console.log('[App] SW error:', err));
+  });
+}
+
+// ===== BOTÓN DE INSTALACIÓN EN ANDROID =====
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const banner = document.createElement('div');
+  banner.id = 'install-banner';
+  banner.innerHTML = `
+    <div style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+                background:#141d2e;border:1px solid #00e5ff;border-radius:14px;
+                padding:14px 20px;display:flex;align-items:center;gap:14px;
+                z-index:9999;box-shadow:0 8px 32px rgba(0,229,255,0.2);
+                max-width:340px;width:90%;">
+      <span style="font-size:24px;">📲</span>
+      <div style="flex:1;">
+        <div style="font-weight:700;font-size:14px;color:#e8edf5;">Instalar app</div>
+        <div style="font-size:12px;color:#8aa0bc;">Úsala sin internet en tu teléfono</div>
+      </div>
+      <button onclick="installApp()" style="background:rgba(0,229,255,0.15);border:1px solid #00e5ff;
+              color:#00e5ff;padding:8px 14px;border-radius:8px;cursor:pointer;
+              font-weight:700;font-size:12px;white-space:nowrap;">Instalar</button>
+      <button onclick="document.getElementById('install-banner').remove()"
+              style="background:none;border:none;color:#5a7090;cursor:pointer;font-size:20px;">×</button>
+    </div>`;
+  document.body.appendChild(banner);
+});
+
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(c => {
+      if (c.outcome === 'accepted') document.getElementById('install-banner')?.remove();
+      deferredPrompt = null;
+    });
+  }
+}
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner')?.remove();
+});
+</script>
+</body>
+</html>
